@@ -4,32 +4,11 @@ A Java 21 / Spring Boot 3.4.5 sample online shopping backend made from six indep
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    C[Client] --> G[API Gateway :8080]
-    G --> E[Eureka :8761]
-    G --> P[Product Service :8081]
-    G --> U[User Service :8082]
-    G --> O[Order Service :8083]
-    G --> Y[Payment Service :8084]
-    O -->|OpenFeign product lookup| P
-    P --> PDB[(productdb)]
-    U --> UDB[(userdb)]
-    O --> ODB[(orderdb)]
-    Y --> YDB[(paymentdb)]
-```
+![Online Shopping Microservices Architecture](docs/architecture.svg)
 
-```text
-Client ──> API Gateway :8080 ──> Eureka-discovered services
-                                  ├── product-service :8081 ── productdb
-                                  ├── user-service    :8082 ── userdb
-                                  ├── order-service   :8083 ── orderdb
-                                  │      └── OpenFeign ───────> product-service
-                                  └── payment-service :8084 ── paymentdb
+The diagram above shows the client entry point, Gateway routing, Eureka service discovery, the four independently deployed business services, the OpenFeign product lookup used by Order Service, and each service's separate MySQL schema.
 
-Eureka Discovery Server :8761
-MySQL 8 :3306
-```
+Editable Mermaid source: [docs/architecture.mmd](docs/architecture.mmd).
 
 The service projects are independent Maven JARs; there is no parent reactor. Each business service owns its entity classes and database schema. Order placement looks up product price and stock, computes the total, and writes an order to `orderdb`. The stock check does not reserve or decrement inventory. Payment processing is a local success simulation and has no gateway integration.
 
