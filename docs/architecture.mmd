@@ -1,12 +1,26 @@
-flowchart LR
-    Client --> Gateway[API Gateway :8080]
-    Gateway --> Eureka[Discovery Server :8761]
-    Gateway --> Product[Product Service :8081]
-    Gateway --> User[User Service :8082]
-    Gateway --> Order[Order Service :8083]
-    Gateway --> Payment[Payment Service :8084]
-    Order -->|OpenFeign product lookup| Product
-    Product --> ProductDB[(productdb)]
-    User --> UserDB[(userdb)]
-    Order --> OrderDB[(orderdb)]
-    Payment --> PaymentDB[(paymentdb)]
+flowchart TB
+    Client[Client / Postman] -->|HTTP JSON| Gateway[API Gateway :8080]
+    Gateway <-->|Service discovery| Eureka[Eureka Discovery Server :8761]
+
+    Gateway -->|/api/products/**| Product[Product Service :8081]
+    Gateway -->|/api/users/**| User[User Service :8082]
+    Gateway -->|/api/orders/**| Order[Order Service :8083]
+    Gateway -->|/api/payments/**| Payment[Payment Service :8084]
+
+    Order -->|OpenFeign: product price and stock lookup| Product
+
+    Product --> ProductDB[(MySQL productdb)]
+    User --> UserDB[(MySQL userdb)]
+    Order --> OrderDB[(MySQL orderdb)]
+    Payment --> PaymentDB[(MySQL paymentdb)]
+
+    Eureka -. registers and discovers .-> Product
+    Eureka -. registers and discovers .-> User
+    Eureka -. registers and discovers .-> Order
+    Eureka -. registers and discovers .-> Payment
+    Eureka -. registers and discovers .-> Gateway
+
+    note1[Order stock is checked, not reserved or decremented]
+    note2[Payment is simulated; no real gateway integration]
+    Order -.-> note1
+    Payment -.-> note2
